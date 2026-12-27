@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SUB, PRICE, DAYS, PREVIEW } from '@/lib/subjects';
 import { tokens, progress, record, bookmarks, toggleBookmark, syncOrders, orders, left } from './local';
 import { judge, answerText, label } from './judge';
+import Explain from './Explain';
 import Answer from './Answer';
 import UnlockSheet from './UnlockSheet';
 import Test from './Test';
@@ -73,6 +74,7 @@ export default function Practice({ sub }) {
                 : <><span className="chip lock">{PREVIEW} free of {total}</span><button className="btn pri sm" onClick={() => setUnlock(true)}>Unlock all {total} · ₹{PRICE} for {DAYS} days</button></>}
             {open && <button className="btn ghost sm" onClick={() => setTest(true)}>Take a timed test</button>}
           </div>
+          {data.explained > 0 && <div className="muted" style={{ fontSize: 13, marginTop: 10 }}>Step-by-step explanations ready for {data.explained === total ? `all ${total}` : `${data.explained} of ${total}`} questions{data.explained < total ? ', more added every day' : ''}.</div>}
         </div>
         <div className="stats">
           <div><b>{total}</b><span>questions</span></div>
@@ -120,6 +122,7 @@ export default function Practice({ sub }) {
                     <div><b>{judge(q.a, val[q.id]) ? 'Correct ✓' : 'Not quite'}</b>Official answer: <b className="mono" style={{ display: 'inline' }}>{answerText(q.a)}</b>{q.a.o?.length > 1 || q.a.r?.length > 1 ? <span className="muted"> (the official key accepts any of these)</span> : null}</div>
                   </div>
                 ) : prev && <div className="muted" style={{ fontSize: 13 }}>Last time you got this {prev.r === 'c' ? 'right' : 'wrong'}.</div>}
+                {isChecked && <Explain q={q} value={val[q.id]} />}
                 <div className="row">
                   <button className="btn ghost" onClick={() => go(-1)} disabled={cur === 0}>← Prev</button>
                   {isChecked ? <button className="btn ghost" onClick={() => { setChecked(c => ({ ...c, [q.id]: false })); setVal(v => ({ ...v, [q.id]: '' })); }}>Try again</button>

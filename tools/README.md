@@ -10,3 +10,7 @@
    A new key can be generated for every rebuild: `openssl rand -base64 32`.
 
 Never commit the private folder or the key.
+
+## Explanations
+Explanations live in `<private_folder>/expl/<subject>.json` (never committed), one entry per question id: `{ "s": [steps], "o": { "A": "why this option is right or wrong" }, "m": "common mistake" }`.
+`BANK_KEY=<base64 32 bytes> node tools/encrypt_expl.mjs <private_folder> data` writes `data/expl.enc` (encrypted) and `data/expl_ids.json` (only the ids). The API sends an explanation only for free or unlocked questions.
