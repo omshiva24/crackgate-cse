@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { SUB, PRICE, DAYS, UPI } from '@/lib/subjects';
+import { ITEM, PRICE, DAYS, UPI } from '@/lib/subjects';
 import { saveOrder, saveToken, syncOrders, orders, left } from './local';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -13,7 +13,8 @@ function refFor(sub) {
 }
 
 export default function UnlockSheet({ sub, count, onClose, onUnlocked }) {
-  const s = SUB[sub];
+  const s = ITEM[sub], papers = sub === 'papers';
+  const title = papers ? `Unlock all ${count} locked papers` : `Unlock ${s.name}`;
   const existing = useMemo(() => orders().find(o => o.sub === sub && o.status === 'pending'), [sub]);
   const [step, setStep] = useState(existing ? 3 : 1);
   const [ref, setRef] = useState(''), [qr, setQr] = useState('');
@@ -21,7 +22,7 @@ export default function UnlockSheet({ sub, count, onClose, onUnlocked }) {
   const [err, setErr] = useState(null), [busy, setBusy] = useState(false);
   const [order, setOrder] = useState(existing || null), [copied, setCopied] = useState('');
 
-  const uri = ref && `upi://pay?pa=${UPI.pa}&pn=${encodeURIComponent(UPI.pn)}&am=${PRICE}.00&cu=INR&tn=${encodeURIComponent(`CrackGATE ${s.short} ${ref}`)}`;
+  const uri = ref && `upi://pay?pa=${UPI.pa}&pn=${encodeURIComponent(UPI.pn)}&am=${PRICE}.00&cu=INR&tn=${encodeURIComponent(`CrackGATE ${s.note || s.short} ${ref}`)}`;
   useEffect(() => { setRef(refFor(sub)); }, [sub]);
   useEffect(() => { if (uri) QRCode.toDataURL(uri, { margin: 1, width: 400, color: { dark: '#0B1029', light: '#FFFFFF' } }).then(setQr); }, [uri]);
 
@@ -53,10 +54,10 @@ export default function UnlockSheet({ sub, count, onClose, onUnlocked }) {
 
   return (
     <div className="scrim" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={`Unlock ${s.name}`}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
         <button className="x" onClick={onClose} aria-label="Close">✕</button>
-        <h3>Unlock {s.name}</h3>
-        <div className="muted" style={{ fontSize: 14 }}>All {count} PYQs · official answers · ₹{PRICE} for {DAYS} days</div>
+        <h3>{title}</h3>
+        <div className="muted" style={{ fontSize: 14 }}>{papers ? `GATE CS 2022–2026 papers with answers, explanations and tricks` : `All ${count} PYQs · official answers`} · ₹{PRICE} for {DAYS} days</div>
         <div className="tabs3" aria-hidden="true"><span className={step >= 1 ? 'on' : ''} /><span className={step >= 2 ? 'on' : ''} /><span className={step >= 3 ? 'on' : ''} /></div>
 
         {step === 1 && <>
@@ -92,7 +93,7 @@ export default function UnlockSheet({ sub, count, onClose, onUnlocked }) {
         {step === 3 && order && <>
           {order.status === 'approved' ? (
             <div className="okbox"><b style={{ fontSize: 18, color: '#fff' }}>Unlocked ✓</b><div style={{ marginTop: 4 }}>{s.name} is open: {left(order.exp)}.</div>
-              <button className="btn pri" style={{ width: '100%', marginTop: 14 }} onClick={onClose}>Start practising</button></div>
+              <button className="btn pri" style={{ width: '100%', marginTop: 14 }} onClick={onClose}>{papers ? 'Open the papers' : 'Start practising'}</button></div>
           ) : order.status === 'rejected' ? (
             <div className="err"><b>Payment could not be confirmed.</b><div>{order.note || 'The payment was not found.'} If you paid, check the 12-digit UPI reference and submit again.</div>
               <button className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => { setStep(1); setOrder(null); }}>Try again</button></div>
@@ -101,7 +102,7 @@ export default function UnlockSheet({ sub, count, onClose, onUnlocked }) {
               <div className="row"><span className="spin" /><b style={{ fontSize: 17 }}>Waiting for approval</b></div>
               <p className="muted" style={{ fontSize: 14.5 }}>P Om Shiva checks each payment by hand and approves it. Your {DAYS} days start when it is approved. This page updates by itself, and you can close it.</p>
               <div className="upi"><span>Order ID: <b style={{ color: 'var(--yel)' }}>{order.id}</b></span><button className="btn ghost sm" onClick={() => copy(order.id, 'id')}>{copied === 'id' ? 'Copied' : 'Copy'}</button></div>
-              <p className="muted" style={{ fontSize: 13 }}>Keep this ID. It opens your subject on another device through “Restore access”.</p>
+              <p className="muted" style={{ fontSize: 13 }}>Keep this ID. It opens what you paid for on another device through “Restore access”.</p>
             </div>
           )}
         </>}

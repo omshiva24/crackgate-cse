@@ -14,3 +14,10 @@ Never commit the private folder or the key.
 ## Explanations
 Explanations live in `<private_folder>/expl/<subject>.json` (never committed), one entry per question id: `{ "s": [steps], "o": { "A": "why this option is right or wrong" }, "m": "common mistake" }`.
 `BANK_KEY=<base64 32 bytes> node tools/encrypt_expl.mjs <private_folder> data` writes `data/expl.enc` (encrypted) and `data/expl_ids.json` (only the ids). The API sends an explanation only for free or unlocked questions.
+
+## Latest 5 Years Papers (Excel sheets)
+Keep the paper Excel files in a private folder (never in this repository or in `public/`), named like `GATE_CS_2026_Set1.xlsx` or `GATE_CS_2023.xlsx`, then run:
+
+`BANK_KEY=<base64 32 bytes> python3 -I tools/encrypt_sheets.py <private_folder> data`
+
+It writes `data/sheets/<paper>.enc` (every sheet: cells, saved formula results, widths, heights, merged cells, styles, frozen panes) and `data/simg/<picture>.bin` (the pictures exactly as stored in the Excel file), all encrypted. To change a paper, edit its Excel file and run the command again. `/api/sheet` and `/api/simg` send a paper only if it is the free one (2026 CS1) or the student has a valid papers access token.

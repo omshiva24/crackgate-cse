@@ -1,9 +1,9 @@
 'use client';
 import { useState } from 'react';
 import { saveOrder, saveToken, left } from './local';
-import { SUB } from '@/lib/subjects';
+import { ITEM } from '@/lib/subjects';
 
-// Open a paid subject on another phone or browser using the Order ID.
+// Open a paid subject (or the 5-year papers) on another phone or browser using the Order ID.
 export default function Restore({ onClose }) {
   const [id, setId] = useState(''), [msg, setMsg] = useState(null), [busy, setBusy] = useState(false);
   async function go(e) {
@@ -12,7 +12,7 @@ export default function Restore({ onClose }) {
       const r = await fetch(`/api/order/${id.trim().toUpperCase()}`, { cache: 'no-store' }); const s = await r.json();
       if (!r.ok) throw new Error(s.error || 'Could not find that order.');
       saveOrder({ id: s.id, sub: s.sub, status: s.status, createdAt: s.createdAt, exp: s.exp, note: s.note });
-      if (s.token) { saveToken(s.sub, s.token, s.exp, s.id); setMsg({ ok: true, t: `${SUB[s.sub].name} is open on this device (${left(s.exp)}).` }); }
+      if (s.token) { saveToken(s.sub, s.token, s.exp, s.id); setMsg({ ok: true, t: `${ITEM[s.sub]?.name || 'Your access'} is open on this device (${left(s.exp)}).` }); }
       else setMsg({ ok: s.status === 'pending', t: s.status === 'pending' ? 'This order is still waiting for approval. It will open here automatically once approved.' : s.status === 'expired' ? 'This order\u2019s 4 days are over.' : `This order was not approved${s.note ? `: ${s.note}` : '.'}` });
     } catch (err) { setMsg({ ok: false, t: err.message }); }
     setBusy(false);

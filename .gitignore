@@ -5,3 +5,7 @@ out/
 .vercel
 *.log
 .DS_Store
+# Source spreadsheets and plain question files never go into the project
+*.xlsx
+*.xls
+*.csv

@@ -1,12 +1,15 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { SUBJECTS, SUB, PRICE, DAYS, PREVIEW, GATE_DATE, YOUTUBE, AUTHOR } from '@/lib/subjects';
+import { SUBJECTS, SUB, ITEM, hrefOf, PRICE, DAYS, PREVIEW, GATE_DATE, YOUTUBE, AUTHOR } from '@/lib/subjects';
 import { today } from '@/lib/plan';
 import { tokens, orders, progress, syncOrders, left } from './local';
+import { PaperGrid, PapersOffer } from './Papers';
+import UnlockSheet from './UnlockSheet';
+import { LOCKED, TAB } from '@/lib/papers';
 
 export default function Home({ catalog, totals, ids }) {
-  const [tok, setTok] = useState({}), [ord, setOrd] = useState([]), [prog, setProg] = useState({}), [days, setDays] = useState(null), [td, setTd] = useState(null);
+  const [tok, setTok] = useState({}), [ord, setOrd] = useState([]), [prog, setProg] = useState({}), [days, setDays] = useState(null), [td, setTd] = useState(null), [unlockP, setUnlockP] = useState(false);
   useEffect(() => {
     const load = () => { setTok(tokens()); setOrd(orders()); setProg(progress()); };
     load(); syncOrders().then(load);
@@ -54,8 +57,8 @@ export default function Home({ catalog, totals, ids }) {
 
     <main className="wrap">
       {(open.length > 0 || pending.length > 0) && <div className="access" aria-label="Your access">
-        {open.map(([s, t]) => <Link key={s} href={`/practice/${s}`} className="chip ok" style={{ textDecoration: 'none' }}><span className="dot" style={{ background: SUB[s].color }} />{SUB[s].short} · {left(t.exp)}</Link>)}
-        {pending.map(o => <span key={o.id} className="chip wait"><span className="spin" style={{ width: 12, height: 12, borderWidth: 2 }} />{SUB[o.sub].short} · waiting for approval</span>)}
+        {open.filter(([s]) => ITEM[s]).map(([s, t]) => <Link key={s} href={hrefOf(s)} className="chip ok" style={{ textDecoration: 'none' }}><span className="dot" style={{ background: ITEM[s].color }} />{ITEM[s].short} · {left(t.exp)}</Link>)}
+        {pending.filter(o => ITEM[o.sub]).map(o => <span key={o.id} className="chip wait"><span className="spin" style={{ width: 12, height: 12, borderWidth: 2 }} />{ITEM[o.sub].short} · waiting for approval</span>)}
       </div>}
 
       <section className="sec" id="subjects">
@@ -80,13 +83,20 @@ export default function Home({ catalog, totals, ids }) {
         </div>
       </section>
 
+      <section className="sec" id="papers">
+        <h2>{TAB}</h2>
+        <p className="intro">The full GATE CS papers of the last five years. Each paper opens as its sheet right here: every question with its answer, explanation and trick, category, subtopic, marks, negative marking and type.</p>
+        <PapersOffer tok={tok.papers} wait={pending.some(o => o.sub === 'papers')} onUnlock={() => setUnlockP(true)} />
+        <PaperGrid tok={tok.papers} wait={pending.some(o => o.sub === 'papers')} />
+      </section>
+
       <section className="sec" id="how">
         <h2>How unlocking works</h2>
-        <p className="intro">No login, no app download. Pay once with UPI and the whole subject opens for {DAYS} days.</p>
+        <p className="intro">No login, no app download. Pay once with UPI and the whole subject, or all {LOCKED.length} locked papers, opens for {DAYS} days.</p>
         <div className="steps">
-          <div className="step"><b>Pay ₹{PRICE} with UPI</b><p>Scan the QR on any subject with Google Pay, PhonePe, Paytm or any UPI app. The amount is already filled in.</p></div>
+          <div className="step"><b>Pay ₹{PRICE} with UPI</b><p>Scan the QR on any subject, or on the papers, with Google Pay, PhonePe, Paytm or any UPI app. The amount is already filled in.</p></div>
           <div className="step"><b>Enter your UPI reference</b><p>Type the 12-digit UPI reference (UTR) from your payment app so your payment can be matched.</p></div>
-          <div className="step"><b>Practise for {DAYS} days</b><p>Once the payment is confirmed, every question in that subject opens on your device for {DAYS} days. Keep your Order ID to open it on another device.</p></div>
+          <div className="step"><b>Practise for {DAYS} days</b><p>Once the payment is confirmed, every question in that subject (or all {LOCKED.length} papers) opens on your device for {DAYS} days. Keep your Order ID to open it on another device.</p></div>
         </div>
       </section>
 
@@ -104,6 +114,7 @@ export default function Home({ catalog, totals, ids }) {
       </section>
     </main>
     <Footer />
+    {unlockP && <UnlockSheet sub="papers" count={LOCKED.length} onClose={() => setUnlockP(false)} onUnlocked={() => {}} />}
   </>);
 }
 

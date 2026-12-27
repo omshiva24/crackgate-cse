@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { SUB, PRICE } from '@/lib/subjects';
+import { ITEM, PRICE } from '@/lib/subjects';
 import { ago } from './local';
 
 export default function Admin() {
@@ -63,7 +63,7 @@ export default function Admin() {
       <div className="grid">
         {data?.pending.map(o => (
           <div key={o.id} className="ocard">
-            <div className="row" style={{ justifyContent: 'space-between' }}><span className="chip"><span className="dot" style={{ background: SUB[o.sub]?.color }} />{SUB[o.sub]?.short}</span><span className="muted" style={{ fontSize: 13 }}>{ago(o.createdAt)}</span></div>
+            <div className="row" style={{ justifyContent: 'space-between' }}><span className="chip"><span className="dot" style={{ background: ITEM[o.sub]?.color }} />{ITEM[o.sub]?.short}</span><span className="muted" style={{ fontSize: 13 }}>{ago(o.createdAt)}</span></div>
             <div><div className="muted" style={{ fontSize: 12 }}>UPI reference (UTR)</div><div className="utr">{o.utr}</div></div>
             <div style={{ fontSize: 14 }}><b>{o.name}</b>{o.phone && <> · <a href={`tel:${o.phone}`}>{o.phone}</a></>}<br /><span className="muted">₹{o.amount} · note <b className="mono">{o.ref || '–'}</b> · {o.id}</span></div>
             <div className="row"><button className="btn green sm" style={{ flex: 1 }} disabled={busy === o.id} onClick={() => decide(o.id, 'approve')}>Approve</button><button className="btn ghost sm" disabled={busy === o.id} onClick={() => decide(o.id, 'reject')}>Reject</button><button className="btn ghost sm" disabled={busy === o.id} onClick={() => decide(o.id, 'delete')} title="Delete spam or test order">Delete</button></div>
@@ -73,7 +73,7 @@ export default function Admin() {
       <h2 style={{ margin: '34px 0 12px' }}>Recent decisions</h2>
       <div className="box" style={{ overflowX: 'auto' }}>
         <table className="t"><thead><tr><th>When</th><th>Subject</th><th>Name</th><th>UTR</th><th>Order</th><th>Status</th><th></th></tr></thead>
-          <tbody>{(data?.recent || []).map(o => <tr key={o.id}><td>{ago(o.decidedAt || o.createdAt)}</td><td>{SUB[o.sub]?.short}</td><td>{o.name}</td><td className="mono">{o.utr}</td><td className="mono">{o.id}</td>
+          <tbody>{(data?.recent || []).map(o => <tr key={o.id}><td>{ago(o.decidedAt || o.createdAt)}</td><td>{ITEM[o.sub]?.short}</td><td>{o.name}</td><td className="mono">{o.utr}</td><td className="mono">{o.id}</td>
             <td>{o.status === 'approved' ? <span className="chip ok">approved</span> : <span className="chip" style={{ color: '#FF9A9A' }}>{o.status}</span>}</td>
             <td><button className="btn ghost sm" disabled={busy === o.id} onClick={() => decide(o.id, 'delete')} aria-label={`Delete order ${o.id}`}>Delete</button></td></tr>)}</tbody></table>
         {data && !data.recent.length && <div className="muted">No decisions yet.</div>}

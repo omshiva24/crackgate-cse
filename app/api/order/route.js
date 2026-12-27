@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { SUB, PRICE } from '@/lib/subjects';
+import { ITEM, PRICE } from '@/lib/subjects';
 import { claim, writeJSON } from '@/lib/store';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -10,7 +10,7 @@ export async function POST(req) {
   const b = await req.json().catch(() => ({}));
   const sub = String(b.sub || ''), utr = String(b.utr || '').replace(/\s/g, ''), name = String(b.name || '').trim().replace(/\s+/g, ' ');
   const phone = String(b.phone || '').replace(/\D/g, ''), ref = String(b.ref || '').toUpperCase();
-  if (!SUB[sub]) return Response.json({ error: 'Pick a subject first.' }, { status: 400 });
+  if (!ITEM[sub]) return Response.json({ error: 'Pick a subject or the papers first.' }, { status: 400 });
   if (!/^\d{12}$/.test(utr)) return Response.json({ error: 'The UPI reference (UTR) is the 12-digit number in your payment app. Please check it.' }, { status: 400 });
   if (name.length < 2 || name.length > 50) return Response.json({ error: 'Please enter your name as shown in your UPI app.' }, { status: 400 });
   if (phone && !/^[6-9]\d{9}$/.test(phone)) return Response.json({ error: 'Phone number should be 10 digits (or leave it empty).' }, { status: 400 });
