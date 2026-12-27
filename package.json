@@ -1,0 +1,23 @@
+{
+  "name": "crackgate-cse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CrackGATE CSE: subject-wise GATE CSE previous year questions (2016-2026) with official answers. By P Om Shiva.",
+  "author": "P Om Shiva",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1",
+    "next": "^16.5.3",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
