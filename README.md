@@ -13,7 +13,7 @@ GATE PYQs are scattered across PDFs, screenshots and expensive apps, and it is o
 - 12 subjects (General Aptitude, Discrete Maths, Engineering Maths, Digital Logic, COA, Programming & DS, Algorithms, TOC, Compiler Design, OS, DBMS, CN)
 - Official question images with exam-style answering for MCQ, MSQ and NAT, instant checking against the official key (including "marks to all" and keys with more than one accepted answer)
 - Filters by year, type, marks and status; bookmarks; progress saved on the device
-- Simple step-by-step explanations written for this app: why the answer is right, why each wrong option is wrong, and the common mistake (added subject by subject, in the order of the 40-day series)
+- Simple step-by-step explanations written for this app: why the answer is right, why each wrong option is wrong, and the common mistake, for all 1,105 questions in all 12 subjects
 - Timed tests with GATE timing and negative marking
 - 3 free questions per subject; ₹10 unlocks a subject for 4 days
 
