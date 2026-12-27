@@ -23,8 +23,11 @@ const lines = t => t.split('\n').map((l, i, a) => <Fragment key={i}>{rich(l)}{i 
 export default function Explain({ q, value }) {
   const x = q.x;
   if (!x) return <div className="expl soon">A simple step-by-step explanation for this question is being written and will appear here soon.</div>;
-  const key = q.a.k === 'mcq' ? q.a.o : q.a.k === 'msq' ? [...q.a.o[0]] : [];
   const picked = q.t === 'NAT' || !value ? [] : [...value];
+  // Some MSQs have more than one accepted answer: use the one the user picked if it is accepted.
+  const alts = q.a.k === 'msq' ? q.a.o.map(s => [...s]) : [];
+  const same = k => k.length === picked.length && k.every(L => picked.includes(L));
+  const key = q.a.k === 'mcq' ? q.a.o : q.a.k === 'msq' ? (alts.find(same) || alts[0]) : [];
   const wrongPick = picked.filter(L => !key.includes(L) && x.o?.[L]);
   const missed = q.a.k === 'msq' ? key.filter(L => !picked.includes(L) && x.o?.[L]) : [];
   const shown = new Set([...wrongPick, ...missed]);
