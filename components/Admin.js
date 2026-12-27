@@ -25,6 +25,7 @@ export default function Admin() {
   async function decide(id, decision) {
     let note;
     if (decision === 'reject') { note = window.prompt('Reason shown to the student:', 'Payment with this UPI reference was not found.'); if (note === null) return; }
+    if (decision === 'delete' && !window.confirm('Delete this order completely? Use this only for spam or test orders.')) return;
     setBusy(id);
     const r = await fetch('/api/admin/decide', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` }, body: JSON.stringify({ id, decision, note }) });
     const d = await r.json(); if (!r.ok) setErr(d.error); setBusy(''); load();
@@ -65,15 +66,16 @@ export default function Admin() {
             <div className="row" style={{ justifyContent: 'space-between' }}><span className="chip"><span className="dot" style={{ background: SUB[o.sub]?.color }} />{SUB[o.sub]?.short}</span><span className="muted" style={{ fontSize: 13 }}>{ago(o.createdAt)}</span></div>
             <div><div className="muted" style={{ fontSize: 12 }}>UPI reference (UTR)</div><div className="utr">{o.utr}</div></div>
             <div style={{ fontSize: 14 }}><b>{o.name}</b>{o.phone && <> · <a href={`tel:${o.phone}`}>{o.phone}</a></>}<br /><span className="muted">₹{o.amount} · note <b className="mono">{o.ref || '–'}</b> · {o.id}</span></div>
-            <div className="row"><button className="btn green sm" style={{ flex: 1 }} disabled={busy === o.id} onClick={() => decide(o.id, 'approve')}>Approve</button><button className="btn ghost sm" disabled={busy === o.id} onClick={() => decide(o.id, 'reject')}>Reject</button></div>
+            <div className="row"><button className="btn green sm" style={{ flex: 1 }} disabled={busy === o.id} onClick={() => decide(o.id, 'approve')}>Approve</button><button className="btn ghost sm" disabled={busy === o.id} onClick={() => decide(o.id, 'reject')}>Reject</button><button className="btn ghost sm" disabled={busy === o.id} onClick={() => decide(o.id, 'delete')} title="Delete spam or test order">Delete</button></div>
           </div>))}
       </div>
 
       <h2 style={{ margin: '34px 0 12px' }}>Recent decisions</h2>
       <div className="box" style={{ overflowX: 'auto' }}>
-        <table className="t"><thead><tr><th>When</th><th>Subject</th><th>Name</th><th>UTR</th><th>Order</th><th>Status</th></tr></thead>
+        <table className="t"><thead><tr><th>When</th><th>Subject</th><th>Name</th><th>UTR</th><th>Order</th><th>Status</th><th></th></tr></thead>
           <tbody>{(data?.recent || []).map(o => <tr key={o.id}><td>{ago(o.decidedAt || o.createdAt)}</td><td>{SUB[o.sub]?.short}</td><td>{o.name}</td><td className="mono">{o.utr}</td><td className="mono">{o.id}</td>
-            <td>{o.status === 'approved' ? <span className="chip ok">approved</span> : <span className="chip" style={{ color: '#FF9A9A' }}>{o.status}</span>}</td></tr>)}</tbody></table>
+            <td>{o.status === 'approved' ? <span className="chip ok">approved</span> : <span className="chip" style={{ color: '#FF9A9A' }}>{o.status}</span>}</td>
+            <td><button className="btn ghost sm" disabled={busy === o.id} onClick={() => decide(o.id, 'delete')} aria-label={`Delete order ${o.id}`}>Delete</button></td></tr>)}</tbody></table>
         {data && !data.recent.length && <div className="muted">No decisions yet.</div>}
       </div>
     </div>);
